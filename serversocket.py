@@ -53,7 +53,7 @@ def check_client(socket_client):
             mp.send_text(socket_client, "0")
 
 socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-socket.bind(("127.0.0.1", 8500))
+socket.bind(("0.0.0.0", 8500))
 socket.listen()
 
 
