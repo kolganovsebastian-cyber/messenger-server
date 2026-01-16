@@ -5,7 +5,13 @@ import datetime
 from protocol import protocol as mp
 import errors
 import json
+import sys
 
+HOST = "127.0.0.1"
+PORT = "8500"
+
+if sys.argv[1] == "prod":
+    HOST = "62.60.178.229"
 
 def send_history(socket_client, sender_username):
     all_chats = dbhelpers.get_all_chats(sender_username=sender_username)
@@ -26,6 +32,10 @@ def get_message(socket_client):
     if sender_username is None:
         return None
     send_history(socket_client, sender_username)
+    message_ids = mp.recv_information(socket_client)[1]
+    message_ids = json.loads(message_ids)
+    for a in message_ids:
+        dbhelpers.update_database("messages", "is_read", True, "id", "=", a)
     while True:
         received = mp.recv_information(socket_client)
         if received[0] == "JSN":
@@ -53,7 +63,7 @@ def check_client(socket_client):
             mp.send_text(socket_client, "0")
 
 socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-socket.bind(("0.0.0.0", 8500))
+socket.bind((HOST, PORT))
 socket.listen()
 
 
